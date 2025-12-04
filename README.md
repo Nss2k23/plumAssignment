@@ -21,7 +21,7 @@ The goal is to:
 
 **Install and run locally**
 
-GitHub Link : 
+GitHub Link : https://github.com/Nss2k23/plumAssignment
 
 ```bash
 npm install
@@ -32,14 +32,8 @@ Then open the printed URL in the browser (by default `http://localhost:5173`).
 
 **Demo**
 
-- You can host this using any static hosting that supports Vite builds (for example Netlify, Vercel, or GitHub Pages).
-- For the assignment you would also provide a short screen recording that shows:
-  - Topic selection
-  - Loading state
-  - Quiz navigation
-  - Result screen with AI feedback
+- Live : https://plum-assignment-seven.vercel.app/
 
----
 
 ### 2. Problem Understanding
 
@@ -48,38 +42,52 @@ Then open the printed URL in the browser (by default `http://localhost:5173`).
   - Call an **AI API** to generate **5 multiple-choice questions** in a **strict JSON format**.
   - Show one question at a time, allow **next / previous** navigation, and show a **progress bar**.
   - After finishing the quiz, call AI again to generate a **short feedback message** that uses the score.
-- The assignment also asks for:
-  - Clear UX with loading and error states.
-  - Good structure and state management.
-  - Clean, understandable code (no unnecessary complexity).
 
 **Assumptions**
 
-- 5 questions per quiz are enough for this demo.
 - Each question has:
   - `id` (number),
   - `question` (string),
   - `options` (array of 4 strings),
   - `correctIndex` (number, 0–3).
 - One topic is used per run (no mixing topics in the same quiz).
-- For the assignment, using a **mocked AI implementation** is acceptable, as long as the place to plug in the real AI API is clear.
+- No need for backend.
 
 ---
 
-### 3. AI Prompts & Iterations (template for you to fill)
+### 3. AI Prompts & Iterations
 
-This section is for you to fill in with the actual prompts you used when you integrate your real AI API. Example structure:
+- **Initial prompt for questions**
+    -
+    "`You are an expert JSON-only quiz generator. Create exactly 5 multiple choice questions about "${topic}".\n` +
+        `Each question must have 4 options and only one correct answer, plus a brief explanation.\n` +
+        `Respond ONLY with valid JSON in this exact shape (no extra text):\n` +
+        `{\n` +
+        `  "questions": [\n` +
+        `    {\n` +
+        `      "question": "text",\n` +
+        `      "option_a": "A",\n` +
+        `      "option_b": "B",\n` +
+        `      "option_c": "C",\n` +
+        `      "option_d": "D",\n` +
+        `      "correct_answer": "A",\n` +
+        `      "explanation": "reason"\n` +
+        `    }\n` +
+        `  ]\n` +
+        `}`;"
 
-- **Initial prompt for questions (example idea, not actually used in code)**:
-  - "You are a quiz generator. Produce exactly 5 multiple-choice questions about TOPIC. Return ONLY valid JSON with this shape: `{ 'questions': [ { 'id': number, 'question': string, 'options': [string,string,string,string], 'correctIndex': number } ] }`."
+- **prompt for custom feedback**
+    -
+    "  `The user took a quiz on the topic "${topic}" and scored ${score} out of ${total}.\n` +
+        `Write a short, friendly 2–3 sentence feedback message that encourages them to keep learning.\n` +
+        `Return ONLY the feedback text.\n` +
+        `Do not add markdown, labels, or any extra commentary.`;"
+
+
 - **Issues faced**
-  - Sometimes AI added explanations outside JSON.
-  - Sometimes JSON shape was different or invalid.
-- **Refined prompt**
-  - Mention "No extra text, no markdown, only JSON".
-  - Repeat the required keys: `id`, `question`, `options`, `correctIndex`.
-
-When you work with a real AI API, you can paste the exact prompts and improvements you made here.
+  - Slow while fetching API
+  - Slow as we again fetch API for custum message after completing the quize.
+  - Sometimes AI adds extra text like "Ofcourse here is message". I just add this "Return ONLY the feedback text.Do not add markdown, labels, or any extra commentary". It is working fine.
 
 ---
 
@@ -118,75 +126,14 @@ When you work with a real AI API, you can paste the exact prompts and improvemen
 **AI service**
 
 - `services/aiService.js`
-  - Contains all logic related to talking to AI (currently mocked).
+  - Contains all logic related to talking to AI.
   - **`generateQuestionsForTopic(topic)`**
     - Returns an array of 5 question objects with this shape:
       - `{ id, question, options, correctIndex }`
-    - Right now it:
-      - Simulates network delay.
-      - Returns hard-coded but topic-aware questions.
-      - Uses a helper `parseJsonSafely` that validates JSON shape.
-    - It is written in a way that you can **replace the mocked part with a real AI API call**.
   - **`generateFeedbackForScore({ score, total, topic })`**
     - Returns a short string message that depends on the score ratio.
     - Meant to represent an AI-generated feedback message.
 
-**Where to insert your real AI API call**
-
-- In `services/aiService.js`, inside `generateQuestionsForTopic(topic)`:
-
-  - Look for the big comment:
-    - `"===== PLACEHOLDER FOR REAL AI CALL ====="`
-  - Replace the mocked block with your real API call, for example:
-
-  ```js
-  const response = await fetch("YOUR_AI_ENDPOINT_URL", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer YOUR_API_KEY"
-    },
-    body: JSON.stringify({
-      // Example prompt idea – adjust as you like:
-      prompt:
-        "You are a quiz generator. Produce exactly 5 multiple-choice questions about the topic '" +
-        topic +
-        "'. " +
-        "Return ONLY valid JSON with this shape: { \"questions\": [ { \"id\": number, \"question\": string, \"options\": [string,string,string,string], \"correctIndex\": number } ] } " +
-        "No explanations, no markdown, no extra text."
-    })
-  });
-
-  const rawText = await response.text();
-  const data = await parseJsonSafely(rawText);
-  return data.questions;
-  ```
-
-- In `generateFeedbackForScore`, you can do something similar:
-
-  ```js
-  const response = await fetch("YOUR_AI_ENDPOINT_URL", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer YOUR_API_KEY"
-    },
-    body: JSON.stringify({
-      prompt:
-        "The user took a quiz on " +
-        topic +
-        " and scored " +
-        score +
-        " out of " +
-        total +
-        ". " +
-        "Write a short, friendly, 2–3 sentence feedback message for them."
-    })
-  });
-
-  const result = await response.json();
-  return result.message; // or however your API returns the text
-  ```
 
 **Screens / Components**
 
@@ -238,52 +185,35 @@ When you work with a real AI API, you can paste the exact prompts and improvemen
 
 ---
 
-### 5. Screenshots / Screen Recording
+### 5. Screenshots 
 
-For submission, you can capture:
+![SS1](./screenshots/Screenshot%202025-12-04%20185923.png)
+![SS2](./screenshots/Screenshot%202025-12-04%20185934.png)
+![SS3](./screenshots/Screenshot%202025-12-04%20185944.png)
+![SS4](./screenshots/Screenshot%202025-12-04%20185955.png)
+![SS5](./screenshots/Screenshot%202025-12-04%20190120.png)
+![SS6](./screenshots/Screenshot%202025-12-04%20190150.png)
+![SS7](./screenshots/Screenshot%202025-12-04%20190228.png)
 
-- Topic selection screen.
-- Loading screen while fetching questions.
-- Quiz screen showing:
-  - A question.
-  - Progress bar.
-  - Next / Previous buttons.
-- Result screen with:
-  - Score.
-  - AI feedback text.
 
-Add these images or a link to a screen recording here when you prepare your final submission.
 
 ---
 
-### 6. Known Issues / Improvements
-
-Current limitations / possible improvements:
-
-- **AI is mocked**:
-  - The current implementation uses hard-coded questions and feedback.
-  - Improvement: connect a real AI model and fine-tune prompts for better variety and difficulty levels.
-- **Accessibility**:
-  - Basic keyboard focus styles are present via Tailwind.
-  - Improvement: add ARIA roles and finer keyboard control for radio-like selection.
-- **Question review**:
-  - Result screen only lets you review questions in the same quiz flow.
-  - Improvement: add a detailed review screen showing which options were correct/incorrect.
-
-You can expand this list with any issues or trade-offs you notice while testing.
-
----
-
-### 7. Bonus Work (Ideas)
-
-Possible extra features you could add:
-
-- Dark / light theme toggle.
+### 6.Improvements
+- No backend.Can build.
+- Cant add authentication.
+- Can let users allow to upload their notes and make mcq from it.
 - Difficulty selector (easy / medium / hard).
 - Timer or time taken per question.
 - Animations when moving between questions.
-- More topics with dynamic topic list from a configuration file.
 
-You can mention any extra polish you actually implement here.
+
+---
+
+### 7. Bonus Work
+-Darker theme for a more comfortable reading experience.
+
+
+
 
 

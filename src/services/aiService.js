@@ -173,6 +173,14 @@ export async function generateFeedbackForScore({ score, total, topic }) {
 
   if (apiKey) {
     try {
+
+      const prompt =
+                  `The user took a quiz on the topic "${topic}" and scored ${score} out of ${total}.\n` +
+                  `Write a short, friendly 2–3 sentence feedback message that encourages them to keep learning.\n` +
+                  `Return ONLY the feedback text.\n` +
+                  `Do not add markdown, labels, or any extra commentary.`;
+
+
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-pro:generateContent?key=" +
           apiKey,
@@ -187,14 +195,7 @@ export async function generateFeedbackForScore({ score, total, topic }) {
                 role: "user",
                 parts: [
                   {
-                    text:
-                      "The user took a quiz on the topic '" +
-                      topic +
-                      "' and scored " +
-                      score +
-                      " out of " +
-                      total +
-                      ". Write a short, friendly 2–3 sentence feedback message that encourages them to keep learning."
+                    text: prompt
                   }
                 ]
               }

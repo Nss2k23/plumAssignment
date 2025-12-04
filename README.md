@@ -191,10 +191,9 @@ Then open the printed URL in the browser (by default `http://localhost:5173`).
 ![SS2](./screenshots/Screenshot%202025-12-04%20185955.png)
 ![SS3](./screenshots/Screenshot%202025-12-04%20190120.png)
 ![SS4](./screenshots/Screenshot%202025-12-04%20190150.png)
-![SS5](./screenshots/Screenshot%202025-12-04%20190228.png)
+![SS5](./screenshots/Screenshot%202025-12-04%20185944.png)
 ![SS6](./screenshots/Screenshot%202025-12-04%20185923.png)
-![SS7](./screenshots/Screenshot%202025-12-04%20185944.png)
-![SS8](./screenshots/Screenshot%202025-12-04%20185934.png)
+![SS7](./screenshots/Screenshot%202025-12-04%20185934.png)
 
 ---
 
